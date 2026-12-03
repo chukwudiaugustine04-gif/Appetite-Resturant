@@ -105,6 +105,7 @@ export function HeroSection({ onOpenPanel }: HeroSectionProps) {
                 aria-hidden={!isActive}
                 className={`absolute inset-0 will-change-opacity ${layerClass}`}
               >
+                {/* Desktop / Laptop (lg+): Exact preserved hero photographic framing */}
                 <img
                   src={slide.image}
                   alt={slide.alt}
@@ -116,8 +117,38 @@ export function HeroSection({ onOpenPanel }: HeroSectionProps) {
                     loadedRef.current[slide.id] = true;
                   }}
                   style={{ objectPosition: slide.objectPosition }}
-                  className="w-full h-full object-cover brightness-[1.24] contrast-[1.12] saturate-[1.16] select-none"
+                  className="hidden lg:block w-full h-full object-cover brightness-[1.24] contrast-[1.12] saturate-[1.16] select-none"
                 />
+
+                {/* Mobile / Tablet (< lg): Softly blurred ambient extension + uncropped naturally proportioned food photo */}
+                <div className="lg:hidden relative w-full h-full overflow-hidden">
+                  <img
+                    src={slide.image}
+                    alt=""
+                    aria-hidden="true"
+                    loading="eager"
+                    decoding="sync"
+                    fetchPriority="high"
+                    referrerPolicy="no-referrer"
+                    style={{ objectPosition: slide.objectPosition }}
+                    className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl brightness-[1.08] contrast-[1.06] saturate-[1.18] select-none pointer-events-none"
+                  />
+                  <div className="relative z-10 w-full h-full flex items-center justify-center hero-mobile-foreground-wrap">
+                    <img
+                      src={slide.image}
+                      alt={slide.alt}
+                      loading="eager"
+                      decoding="sync"
+                      fetchPriority="high"
+                      referrerPolicy="no-referrer"
+                      onLoad={() => {
+                        loadedRef.current[slide.id] = true;
+                      }}
+                      style={{ objectPosition: slide.objectPosition }}
+                      className="w-full max-h-full object-contain hero-mobile-photo-mask brightness-[1.22] contrast-[1.1] saturate-[1.15] select-none"
+                    />
+                  </div>
+                </div>
               </div>
             );
           })}
@@ -144,7 +175,7 @@ export function HeroSection({ onOpenPanel }: HeroSectionProps) {
           className="lg:hidden absolute inset-0 z-20 pointer-events-none"
           style={{
             background:
-              'linear-gradient(180deg, rgba(59, 8, 16, 0.35) 0%, rgba(59, 8, 16, 0) 18%, rgba(59, 8, 16, 0.08) 42%, rgba(59, 8, 16, 0.84) 100%)',
+              'linear-gradient(180deg, rgba(59, 8, 16, 0.42) 0%, rgba(59, 8, 16, 0) 14%, rgba(59, 8, 16, 0) 54%, rgba(59, 8, 16, 0.68) 76%, rgba(59, 8, 16, 0.9) 100%)',
           }}
         />
       </div>
