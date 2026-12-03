@@ -1,0 +1,6 @@
+{
+  "name": "Appetite Restaurant",
+  "description": "Appetite Restaurant in GRA Phase 2, Port Harcourt City — Good Food. Great Taste. Unforgettable Moments. Thrill Your Taste Buds!",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
