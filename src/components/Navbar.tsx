@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, getWhatsAppOrderUrl } from '../data/restaurant';
 import { BrandLogo } from './BrandLogo';
@@ -12,6 +12,7 @@ interface NavbarProps {
 export function Navbar({ activePanel, onOpenPanel }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -23,14 +24,33 @@ export function Navbar({ activePanel, onOpenPanel }: NavbarProps) {
   }, []);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
       }
     };
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMobileOpen(false);
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 768) {
+        setMobileOpen(false);
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileOpen]);
 
   const handleNavClick = (href: string) => {
     setMobileOpen(false);
@@ -56,6 +76,7 @@ export function Navbar({ activePanel, onOpenPanel }: NavbarProps) {
 
   return (
     <header
+      ref={headerRef}
       className={`fixed top-0 inset-x-0 z-40 safe-pt-header transition-colors duration-300 ${
         scrolled || mobileOpen
           ? 'bg-[#3B0810]/95 backdrop-blur-md border-b border-[#FFFDF8]/22 shadow-[0_6px_24px_rgba(24,3,7,0.38)]'
@@ -89,7 +110,7 @@ export function Navbar({ activePanel, onOpenPanel }: NavbarProps) {
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => handleNavClick(link.href)}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2.5px] after:bg-[#E02034] after:origin-left after:transition-transform after:duration-200 focus-visible:outline-none focus-visible:text-[#FFFDF8] ${
+                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2.5px] after:bg-[#E02034] after:origin-left after:transition-transform after:duration-200 focus-visible:outline-none focus-visible:text-[#FFFDF8] focus-visible:ring-2 focus-visible:ring-[#FFFDF8]/80 rounded-sm ${
                   active
                     ? 'text-[#FFE9C7] after:scale-x-100'
                     : 'hover:text-[#FFE9C7] after:scale-x-0 hover:after:scale-x-100'
@@ -136,7 +157,7 @@ export function Navbar({ activePanel, onOpenPanel }: NavbarProps) {
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => handleNavClick(link.href)}
-                  className={`min-h-[44px] py-2.5 text-left text-base font-bold border-b border-[#FFFDF8]/16 transition-colors ${
+                  className={`min-h-[44px] py-2.5 text-left text-base font-bold border-b border-[#FFFDF8]/16 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFDF8]/80 rounded-sm ${
                     active
                       ? 'text-[#FFE9C7]'
                       : 'text-[#FFFDF8] hover:text-[#FFE9C7]'
@@ -151,7 +172,7 @@ export function Navbar({ activePanel, onOpenPanel }: NavbarProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center w-full min-h-[48px] py-3.5 px-5 text-xs font-bold tracking-wider uppercase text-[#FFFDF8] bg-[#C8192B] hover:bg-[#E02034] border border-[#FFFDF8]/45 rounded-sm shadow-[0_6px_18px_rgba(200,25,43,0.45)] transition-colors"
+              className="mt-2 inline-flex items-center justify-center w-full min-h-[48px] py-3.5 px-5 text-xs font-bold tracking-wider uppercase text-[#FFFDF8] bg-[#C8192B] hover:bg-[#E02034] border border-[#FFFDF8]/45 rounded-sm shadow-[0_6px_18px_rgba(200,25,43,0.45)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFDF8]"
             >
               Order on WhatsApp
             </a>

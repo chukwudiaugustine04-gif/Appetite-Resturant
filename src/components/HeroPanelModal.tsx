@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ExternalLink,
   MapPin,
@@ -30,11 +30,19 @@ const CATEGORIES: MenuCategory[] = [
 
 export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
   const [selectedCategory, setSelectedCategory] = useState<MenuCategory>('All');
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!panel) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -42,9 +50,14 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
       }
     };
     window.addEventListener('keydown', onKeyDown);
+
     return () => {
+      window.cancelAnimationFrame(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
     };
   }, [panel, onClose]);
 
@@ -59,13 +72,7 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={
-        panel === 'menu'
-          ? "Today's Menu"
-          : panel === 'about'
-            ? 'About Appetite Restaurant'
-            : 'Location & Contact'
-      }
+      aria-labelledby="modal-panel-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#28050B]/85 backdrop-blur-md p-3 sm:p-6 animate-modal-backdrop"
       onClick={onClose}
     >
@@ -79,7 +86,10 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
             <p className="text-xs font-bold tracking-[0.08em] text-[#FFE9C7] truncate">
               {RESTAURANT_INFO.name}
             </p>
-            <h2 className="font-display text-xl sm:text-3xl font-bold text-[#FFFDF8] truncate">
+            <h2
+              id="modal-panel-title"
+              className="font-display text-xl sm:text-3xl font-bold text-[#FFFDF8] truncate"
+            >
               {panel === 'menu' && "Today's Menu"}
               {panel === 'about' && RESTAURANT_INFO.tagline}
               {panel === 'contact' && 'Location & Contact'}
@@ -87,6 +97,7 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close"
@@ -217,7 +228,7 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
                     </p>
                     <a
                       href={RESTAURANT_INFO.phoneHref}
-                      className="inline-flex items-center min-h-[40px] text-sm font-bold text-[#FFFDF8] hover:text-[#FFE9C7] transition-colors tabular-nums"
+                      className="inline-flex items-center min-h-[40px] text-sm font-bold text-[#FFFDF8] hover:text-[#FFE9C7] transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFDF8] rounded-sm"
                     >
                       {RESTAURANT_INFO.phoneDisplay}
                     </a>
@@ -255,7 +266,7 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
                       </p>
                       <a
                         href={RESTAURANT_INFO.phoneHref}
-                        className="inline-flex items-center min-h-[40px] text-base sm:text-lg font-bold text-[#FFFDF8] hover:text-[#FFE9C7] transition-colors tabular-nums"
+                        className="inline-flex items-center min-h-[40px] text-base sm:text-lg font-bold text-[#FFFDF8] hover:text-[#FFE9C7] transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFDF8] rounded-sm"
                       >
                         {RESTAURANT_INFO.phoneDisplay}
                       </a>
@@ -266,7 +277,7 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
                 <div className="flex flex-col gap-3 pt-4 border-t border-[#FFFDF8]/18">
                   <a
                     href={RESTAURANT_INFO.phoneHref}
-                    className="inline-flex items-center justify-center gap-2.5 w-full min-h-[48px] py-3.5 px-5 text-sm font-bold text-[#FFFDF8] bg-[#C8192B] hover:bg-[#E02034] border border-[#FFFDF8]/45 rounded-sm shadow-[0_6px_20px_rgba(200,25,43,0.45)] transition-colors"
+                    className="inline-flex items-center justify-center gap-2.5 w-full min-h-[48px] py-3.5 px-5 text-sm font-bold text-[#FFFDF8] bg-[#C8192B] hover:bg-[#E02034] border border-[#FFFDF8]/45 rounded-sm shadow-[0_6px_20px_rgba(200,25,43,0.45)] transition-all duration-200 hover:-translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFDF8]"
                   >
                     <Phone className="w-4 h-4 shrink-0" />
                     <span>Call {RESTAURANT_INFO.phoneDisplay}</span>
@@ -275,7 +286,7 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
                     href={getWhatsAppOrderUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 w-full min-h-[48px] py-3.5 px-5 text-sm font-bold text-[#6A0915] bg-[#FFF9F0] hover:bg-[#FFFFFF] border border-[#FFFDF8] rounded-sm transition-colors"
+                    className="inline-flex items-center justify-center gap-2.5 w-full min-h-[48px] py-3.5 px-5 text-sm font-bold text-[#6A0915] bg-[#FFF9F0] hover:bg-[#FFFFFF] border border-[#FFFDF8] rounded-sm shadow-[0_6px_18px_rgba(24,3,7,0.3)] transition-all duration-200 hover:-translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFDF8]"
                   >
                     <MessageCircle className="w-4 h-4 shrink-0" />
                     <span>Chat or Order on WhatsApp</span>
@@ -284,7 +295,7 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
                     href={RESTAURANT_INFO.directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] py-2.5 px-5 text-xs font-bold tracking-wider uppercase text-[#FFE9C7] hover:text-[#FFFDF8] transition-colors"
+                    className="inline-flex items-center justify-center gap-2 w-full min-h-[44px] py-2.5 px-5 text-xs font-bold tracking-wider uppercase text-[#FFE9C7] hover:text-[#FFFDF8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFDF8] rounded-sm"
                   >
                     <span>Get Directions in Google Maps</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -292,7 +303,7 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
                 </div>
               </div>
 
-              <div className="md:col-span-6 min-h-[220px] sm:min-h-[260px] rounded-sm overflow-hidden border border-[#FFFDF8]/25 bg-[#35070E]">
+              <div className="md:col-span-6 min-h-[220px] sm:min-h-[260px] rounded-sm overflow-hidden border border-[#FFFDF8]/25 bg-[#35070E] shadow-[0_10px_28px_rgba(18,2,6,0.4)]">
                 <iframe
                   title="Appetite Restaurant Location Map"
                   src={RESTAURANT_INFO.mapEmbedUrl}

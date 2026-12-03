@@ -3,21 +3,28 @@ import { ArrowRight, PhoneCall } from 'lucide-react';
 import { HERO_SLIDES, RESTAURANT_INFO } from '../data/restaurant';
 import { ActivePanel } from './HeroPanelModal';
 
-const SLIDE_DURATION_MS = 5000;
+const SLIDE_DURATION_MS = 3000;
 
 interface HeroSectionProps {
   onOpenPanel: (panel: ActivePanel) => void;
 }
 
 export function HeroSection({ onOpenPanel }: HeroSectionProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [slideState, setSlideState] = useState<{
+    activeIndex: number;
+    prevIndex: number;
+  }>({ activeIndex: 0, prevIndex: 0 });
   const loadedRef = useRef<Record<string, boolean>>({});
 
-  // Preload and decode all hero photographs so transitions never flash or stall
+  // Preload and decode all hero photographs so transitions happen immediately without blanks
   useEffect(() => {
     let cancelled = false;
 
-    HERO_SLIDES.forEach((slide) => {
+    HERO_SLIDES.forEach((slide, idx) => {
+      if (idx === 0) {
+        loadedRef.current[slide.id] = true;
+      }
+
       const img = new Image();
       img.src = slide.image;
 
@@ -27,10 +34,14 @@ export function HeroSection({ onOpenPanel }: HeroSectionProps) {
         }
       };
 
-      if (img.complete) {
-        markReady();
+      if (img.complete && img.naturalWidth > 0) {
+        if (typeof img.decode === 'function') {
+          img.decode().then(markReady).catch(markReady);
+        } else {
+          markReady();
+        }
       } else {
-        loadedRef.current[slide.id] = false;
+        loadedRef.current[slide.id] = loadedRef.current[slide.id] ?? false;
         img.onload = () => {
           if (typeof img.decode === 'function') {
             img.decode().then(markReady).catch(markReady);
@@ -38,7 +49,6 @@ export function HeroSection({ onOpenPanel }: HeroSectionProps) {
             markReady();
           }
         };
-        img.onerror = markReady;
       }
     });
 
@@ -47,48 +57,64 @@ export function HeroSection({ onOpenPanel }: HeroSectionProps) {
     };
   }, []);
 
-  // Continuous automatic slideshow: 5s per photograph, 1.25s crossfade, loops smoothly
+  // Fast, continuous automatic slideshow: 3s per photograph, 0.5s direct photo-over-photo crossfade
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => {
-        const next = (prev + 1) % HERO_SLIDES.length;
+      setSlideState((prev) => {
+        const next = (prev.activeIndex + 1) % HERO_SLIDES.length;
         const nextSlide = HERO_SLIDES[next];
-        if (loadedRef.current[nextSlide.id] === false) {
+        if (loadedRef.current[nextSlide.id] !== true) {
           return prev;
         }
-        return next;
+        return {
+          activeIndex: next,
+          prevIndex: prev.activeIndex,
+        };
       });
     }, SLIDE_DURATION_MS);
 
     return () => window.clearInterval(timer);
   }, []);
 
+  const { activeIndex, prevIndex } = slideState;
+
   return (
     <section
       id="home"
       className="relative min-h-[100svh] min-h-[100dvh] w-full flex items-end lg:items-center overflow-hidden bg-[#3B0810]"
     >
-      {/* Full-screen crossfading hero background stage */}
+      {/* Full-screen direct photo-to-photo crossfading hero background stage */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         {/* Aspect-balanced photographic frame on desktop preserving natural 4:3 framing and clarity */}
         <div className="relative w-full h-full lg:ml-auto lg:w-[75%]">
           {HERO_SLIDES.map((slide, index) => {
             const isActive = index === activeIndex;
+            const isPrev = index === prevIndex && prevIndex !== activeIndex;
+
+            // Keep the previous photograph at 100% opacity at z-10 while the next photograph
+            // fades in smoothly from 0 -> 1 over 500ms at z-20 so no background ever shows between slides.
+            const layerClass = isActive
+              ? 'opacity-100 z-20 transition-opacity duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)]'
+              : isPrev
+                ? 'opacity-100 z-10 transition-none'
+                : 'opacity-0 z-0 transition-none pointer-events-none';
+
             return (
               <div
                 key={slide.id}
                 aria-hidden={!isActive}
-                className={`absolute inset-0 transition-opacity duration-[1250ms] ease-[cubic-bezier(0.4,0,0.2,1)] will-change-opacity ${
-                  isActive ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                }`}
+                className={`absolute inset-0 will-change-opacity ${layerClass}`}
               >
                 <img
                   src={slide.image}
                   alt={slide.alt}
                   loading="eager"
                   decoding="sync"
-                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  fetchPriority="high"
                   referrerPolicy="no-referrer"
+                  onLoad={() => {
+                    loadedRef.current[slide.id] = true;
+                  }}
                   style={{ objectPosition: slide.objectPosition }}
                   className="w-full h-full object-cover brightness-[1.24] contrast-[1.12] saturate-[1.16] select-none"
                 />

@@ -58,7 +58,7 @@ export function GallerySection({ onSelectPhoto }: GallerySectionProps) {
   return (
     <section
       id="gallery"
-      className="py-20 sm:py-28 bg-gradient-to-b from-[#0D0708] via-[#150709] to-[#0D0708] border-t border-[#FAF3EA]/8"
+      className="py-20 sm:py-28 bg-gradient-to-b from-[#3B0810] via-[#4A0B14] to-[#3B0810] border-t border-[#FFFDF8]/15"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -69,14 +69,14 @@ export function GallerySection({ onSelectPhoto }: GallerySectionProps) {
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12"
         >
           <div>
-            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#F4CE88] mb-3">
+            <p className="text-xs font-bold tracking-[0.2em] uppercase text-[#FFE9C7] mb-3">
               Restaurant Experience
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#FFFBF5] tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[#FFFDF8] tracking-tight">
               Inside &amp; On The Plate
             </h2>
           </div>
-          <p className="text-xs sm:text-sm text-[#EFE2D7]">
+          <p className="text-xs sm:text-sm text-[#FFE9C7]">
             Select any photograph to inspect up close
           </p>
         </motion.div>
@@ -96,14 +96,14 @@ export function GallerySection({ onSelectPhoto }: GallerySectionProps) {
                   delay: Math.min(idx * 0.05, 0.2),
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className={`group relative ${spanClass} ${aspectClass} w-full overflow-hidden rounded-sm border border-[#FAF3EA]/15 hover:border-[#C41E2E]/80 bg-[#18080A] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF3EA]`}
+                className={`group relative ${spanClass} ${aspectClass} w-full overflow-hidden rounded-sm border border-[#FFFDF8]/25 hover:border-[#C8192B] bg-[#35070E] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFDF8]`}
               >
                 <img
                   src={photo.image}
                   alt={photo.alt}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className={`w-full h-full object-cover brightness-[1.06] contrast-[1.04] saturate-[1.05] ${
+                  className={`w-full h-full object-cover brightness-[1.2] contrast-[1.1] saturate-[1.15] ${
                     objectPosClass ?? 'object-center'
                   } transition-transform duration-500 ease-out group-hover:scale-[1.04]`}
                 />
@@ -111,18 +111,18 @@ export function GallerySection({ onSelectPhoto }: GallerySectionProps) {
                   className="absolute inset-0 pointer-events-none transition-opacity duration-300"
                   style={{
                     background:
-                      'linear-gradient(180deg, rgba(13,7,8,0) 45%, rgba(13,7,8,0.68) 100%)',
+                      'linear-gradient(180deg, rgba(59,8,16,0) 48%, rgba(59,8,16,0.72) 100%)',
                   }}
                 />
-                <div className="absolute top-3.5 right-3.5 w-8 h-8 inline-flex items-center justify-center rounded-sm bg-[#0D0708]/75 border border-[#FAF3EA]/25 text-[#FFFBF5] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                <div className="absolute top-3.5 right-3.5 w-8 h-8 inline-flex items-center justify-center rounded-sm bg-[#3B0810]/85 border border-[#FFFDF8]/35 text-[#FFFDF8] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                   <Expand className="w-3.5 h-3.5" />
                 </div>
                 <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#F4CE88] mb-0.5">
+                    <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#FFE9C7] mb-0.5">
                       {photo.subtitle}
                     </p>
-                    <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#FFFBF5] leading-tight">
+                    <h3 className="font-display text-xl sm:text-2xl font-bold text-[#FFFDF8] leading-tight">
                       {photo.title}
                     </h3>
                   </div>
