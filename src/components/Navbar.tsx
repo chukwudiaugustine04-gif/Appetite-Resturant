@@ -147,7 +147,7 @@ export function Navbar({ activePanel, onOpenPanel }: NavbarProps) {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="md:hidden max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain bg-[#35070E] border-t border-[#FFFDF8]/20 px-4 sm:px-6 py-5 shadow-2xl animate-modal-backdrop">
+        <div className="md:hidden max-h-[calc(100dvh-68px)] sm:max-h-[calc(100dvh-84px)] overflow-y-auto overscroll-contain bg-[#35070E] border-t border-[#FFFDF8]/20 px-4 sm:px-6 py-5 shadow-2xl animate-modal-backdrop">
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-3">
             {NAV_LINKS.map((link) => {
               const active = isLinkActive(link.href);

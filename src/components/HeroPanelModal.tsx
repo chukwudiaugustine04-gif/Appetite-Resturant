@@ -197,7 +197,7 @@ export function HeroPanelModal({ panel, onClose }: HeroPanelModalProps) {
 
           {panel === 'about' && (
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center">
-              <div className="md:col-span-5 aspect-[4/3] sm:aspect-[3/4] max-h-[260px] sm:max-h-[340px] md:max-h-[380px] w-full overflow-hidden rounded-sm border border-[#FFFDF8]/25 bg-[#35070E] shadow-[0_10px_28px_rgba(18,2,6,0.4)]">
+              <div className="md:col-span-5 aspect-[3/4] max-w-[230px] sm:max-w-[270px] md:max-w-none mx-auto max-h-[300px] sm:max-h-[340px] md:max-h-[380px] w-full overflow-hidden rounded-sm border border-[#FFFDF8]/25 bg-[#35070E] shadow-[0_10px_28px_rgba(18,2,6,0.4)]">
                 <img
                   src="/assets/aistudio/photo_5802992599701328697_x_80ccd8f2.jpg"
                   alt="Appetite Restaurant entrance in GRA Phase 2, Port Harcourt"

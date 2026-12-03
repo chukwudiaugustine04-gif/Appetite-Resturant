@@ -131,7 +131,7 @@ export function HeroSection({ onOpenPanel }: HeroSectionProps) {
                     fetchPriority="high"
                     referrerPolicy="no-referrer"
                     style={{ objectPosition: slide.objectPosition }}
-                    className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl brightness-[1.08] contrast-[1.06] saturate-[1.18] select-none pointer-events-none"
+                    className="absolute -inset-6 w-[calc(100%+3rem)] h-[calc(100%+3rem)] max-w-none object-cover blur-2xl brightness-[1.08] contrast-[1.06] saturate-[1.18] select-none pointer-events-none"
                   />
                   <div className="relative z-10 w-full h-full flex items-center justify-center hero-mobile-foreground-wrap">
                     <img
@@ -171,13 +171,7 @@ export function HeroSection({ onOpenPanel }: HeroSectionProps) {
               'linear-gradient(95deg, rgba(59, 8, 16, 0.82) 0%, rgba(78, 11, 22, 0.44) 28%, rgba(59, 8, 16, 0) 48%)',
           }}
         />
-        <div
-          className="lg:hidden absolute inset-0 z-20 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(59, 8, 16, 0.42) 0%, rgba(59, 8, 16, 0) 14%, rgba(59, 8, 16, 0) 54%, rgba(59, 8, 16, 0.68) 76%, rgba(59, 8, 16, 0.9) 100%)',
-          }}
-        />
+        <div className="lg:hidden absolute inset-0 z-20 pointer-events-none hero-mobile-contrast-veil" />
       </div>
 
       {/* Stationary Hero Branding & Primary Call-to-Action Buttons */}
@@ -193,7 +187,7 @@ export function HeroSection({ onOpenPanel }: HeroSectionProps) {
             </p>
           </div>
 
-          <h1 className="hero-heading-responsive font-display text-[clamp(1.9rem,8.4vw,2.65rem)] sm:text-[clamp(2.65rem,5.4vw,4.75rem)] font-bold leading-[1.06] sm:leading-[1.04] tracking-[-0.015em] text-[#FFFDF8] [text-shadow:0_4px_24px_rgba(32,4,8,0.88),0_1px_4px_rgba(32,4,8,0.92)] [text-wrap:balance] mb-4 sm:mb-5">
+          <h1 className="hero-heading-responsive font-display text-[clamp(1.75rem,8.2vw,2.65rem)] sm:text-[clamp(2.65rem,5.4vw,4.75rem)] font-bold leading-[1.06] sm:leading-[1.04] tracking-[-0.015em] text-[#FFFDF8] [text-shadow:0_4px_24px_rgba(32,4,8,0.88),0_1px_4px_rgba(32,4,8,0.92)] [text-wrap:balance] mb-4 sm:mb-5">
             {RESTAURANT_INFO.heroStatement}
           </h1>
 
